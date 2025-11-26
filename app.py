@@ -2,6 +2,7 @@
 from flask import Flask, jsonify, request
 from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy.orm import joinedload
 
 from config import Config
 
@@ -44,7 +45,18 @@ def create_app(test_config=None):
         TODO: Students should query ``User`` objects, serialize them to JSON,
         and handle incoming POST data to create new users.
         """
-
+        if request.method=="GET":
+            users=models.User.query.all()
+            users_data=[user.dict() for user in users]
+            return jsonify(users_data)
+        if request.method=="POST":
+            new_user=request.get_json()
+            db.session.add(new_user)
+            db.session.commit()
+            return (
+                jsonify({"message": "l'utilisateur est bien crée"}),
+                200,
+            )
         return (
             jsonify({"message": "TODO: implement user listing/creation"}),
             501,
@@ -57,7 +69,18 @@ def create_app(test_config=None):
         TODO: Students should query ``Post`` objects, include user data, and
         allow creating posts tied to a valid ``user_id``.
         """
-
+        if request.method=="GET":
+            posts=db.session().query(models.Post).options(joinedload(models.Post.author))
+            posts_data=[post.dict() for post in posts]
+            return jsonify(posts_data)
+        if request.method=="POST":
+            new_post=request.get_json()
+            db.session.add(new_post)
+            db.session.commit()
+            return (
+                jsonify({"message": "l'utilisateur est bien crée"}),
+                200,
+            )
         return (
             jsonify({"message": "TODO: implement post listing/creation"}),
             501,
